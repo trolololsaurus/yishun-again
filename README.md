@@ -47,7 +47,7 @@ daily chain runs only via `POST /orchestrator/daily` (APScheduler removed 2026-0
 ## Pipeline
 
 ```
-Scrape (25 sources) → Stage 1 (Gemini) → cluster by story → Stage 2 (Haiku)
+Scrape (24 sources) → Stage 1 (Gemini) → cluster by story → Stage 2 (Haiku)
 → groundedness + casualty checks → consolidation → war_room_queue
 → confidence ≥ 0.95 and all checks clear ? auto-publish : operator review in War Room
 ```

@@ -82,7 +82,7 @@ check("all 14 scrapers still registered", SCRAPER_SOURCES <= set(names))
 
 # Discovery adapters that replaced Google News RSS.
 DISCOVERY_SOURCES = {
-    "cna_sitemap", "straits_times_sitemap", "yahoo_sitemap", "asiaone_sitemap",
+    "cna_sitemap", "straits_times_sitemap", "asiaone_sitemap",
     "stomp_sitemap", "zaobao_sitemap", "berita_harian_sitemap",
     "tamil_murasu_sitemap", "the_independent_sitemap",
     "mustsharenews_search", "the_independent_search",
@@ -221,6 +221,34 @@ with fake_html('<meta property="article:published_time" content="not-a-date">'):
     check("unparseable date -> None", rpa("https://x.example/story") is None)
 with fake_html('<meta property="article:published_time" content="2026-13-45">'):
     check("out-of-range date -> None (no crash)", rpa("https://x.example/story") is None)
+
+# ── Yahoo /singapore/ listing parser (RSS froze 2026-09-24) ─────────────────
+from scrapers import scrape_yahoo  # noqa: E402
+
+_listing = scrape_yahoo._parse_listing(b"""
+<a href="/man-dies-yishun-ring-road-021000331.html?src=x">Straits TimesMan dies at Yishun Ring Road</a>
+<a href="https://sg.news.yahoo.com/man-dies-yishun-ring-road-021000331.html"><h3>Man dies at Yishun Ring Road</h3></a>
+<a href="/flash-flood-pioneer-075608510.html">Flash flood at Pioneer</a>
+<a href="/singapore/">Singapore</a>
+<a href="https://sg.finance.yahoo.com/news/oil-gains-070623934.html">Oil gains</a>
+""")
+_yurl = "https://sg.news.yahoo.com/man-dies-yishun-ring-road-021000331.html"
+check("yahoo listing: article links only, deduped, query stripped",
+      set(_listing) == {_yurl, "https://sg.news.yahoo.com/flash-flood-pioneer-075608510.html"})
+check("yahoo listing: duplicate anchors merge into one keyword text",
+      scrape_yahoo.content_matches_keywords(_listing[_yurl]))
+check("yahoo listing: non-Yishun story does not match",
+      not scrape_yahoo.content_matches_keywords(
+          _listing["https://sg.news.yahoo.com/flash-flood-pioneer-075608510.html"]))
+with mock.patch.object(scrape_yahoo, "_fetch", return_value=b"<html><a href='/x'>x</a></html>"):
+    try:
+        scrape_yahoo.scrape()
+        check("yahoo: 0 article links raises (layout change is not a quiet day)", False)
+    except ScraperError:
+        check("yahoo: 0 article links raises (layout change is not a quiet day)", True)
+_t, _c = scrape_yahoo._parse_article(
+    b'<meta property="og:title" content="Man dies - Yahoo News Singapore"><article><p>Body.</p></article>')
+check("yahoo article: og:title with site suffix stripped", _t == "Man dies" and _c == "Body.")
 
 print(f"\n{passed} passed, {failed} failed")
 raise SystemExit(1 if failed else 0)

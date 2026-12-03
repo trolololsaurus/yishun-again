@@ -496,8 +496,8 @@ https://www.reddit.com/r/singapore/search.json?q=yishun&sort=new&limit=25
 >   calls it".** `run_ingestion_pass()` only runs what `ingestion/sources/get_enabled_sources()`
 >   registers. **All 14 scrapers are now registered**, signal included — nothing in
 >   `scrapers/` is orphaned any more.
-> - MustShareNews, The Independent and Yahoo are listed below as "HTML scraper" but have
->   always used **feedparser** — they are RSS-backed.
+> - MustShareNews and The Independent are RSS-backed (**feedparser**). Yahoo was too until
+>   2026-12-03, when its frozen `/rss/` was replaced by the `/singapore/` HTML listing.
 > - `wikipedia_discovery.py` is marked "NOT YET BUILT" and still does not exist as a
 >   standalone file; Wikipedia discovery logic lives **inline** in `backfill_agent.py`.
 > - `scrape_agent.py` (named in §4.1) **does not exist**; the per-source `scrape_<source>.py`
@@ -508,12 +508,12 @@ https://www.reddit.com/r/singapore/search.json?q=yishun&sort=new&limit=25
 > When this table and the filesystem disagree, **the filesystem wins** — update the table, don't
 > trust it blindly.
 
-#### Registered live sources — `get_enabled_sources()` returns 25 (2026-08-02)
+#### Registered live sources — `get_enabled_sources()` returns 24 (2026-12-03)
 
 | Tier | Count | Members |
 |---|---|---|
-| **Primary — MSM scrapers** | 12 | RSS-dated: CNA, Mothership, Straits Times, MustShareNews, The Independent, Yahoo. HTML-dated (`scrapers.resolve_published_at` reads the date off the article — URL path, else meta tags): AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil Murasu. |
-| **Discovery — news sitemaps** | 9 | `ingestion/sources/news_sitemap.py`: `cna_sitemap`, `straits_times_sitemap`, `yahoo_sitemap`, `asiaone_sitemap`, `stomp_sitemap`, `zaobao_sitemap`, `berita_harian_sitemap`, `tamil_murasu_sitemap`, `the_independent_sitemap`. Each reads the publisher's own Google-News sitemap. **Mothership has no news sitemap; Shin Min serves no robots.txt or sitemap at all.** |
+| **Primary — MSM scrapers** | 12 | RSS-dated: CNA, Mothership, Straits Times, MustShareNews, The Independent. HTML-dated (`scrapers.resolve_published_at` reads the date off the article — URL path, else meta tags, else JSON-LD): AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil Murasu, Yahoo. |
+| **Discovery — news sitemaps** | 8 | `ingestion/sources/news_sitemap.py`: `cna_sitemap`, `straits_times_sitemap`, `asiaone_sitemap`, `stomp_sitemap`, `zaobao_sitemap`, `berita_harian_sitemap`, `tamil_murasu_sitemap`, `the_independent_sitemap`. Each reads the publisher's own Google-News sitemap. **Mothership has no news sitemap; Shin Min serves no robots.txt or sitemap at all. Yahoo's went empty ~2026-10-09; `yahoo_sitemap` removed 2026-12-03.** |
 | **Discovery — WordPress search** | 2 | `ingestion/sources/wp_search.py`: `mustsharenews_search`, `the_independent_search`, over `?s=yishun&feed=rss2`. **Mothership ignores `?s=`, so it is not covered by this either.** |
 | **Signal** | 2 | `reddit` (r/singapore + r/singaporeraw), `edmw` (HWZ). Corroboration count only — never a quoted source, never the event date. |
 
@@ -572,7 +572,7 @@ Guard: `test_source_allowlist.py`.
 | `scrape_stomp.py` | Stomp HTML scraper | Live + registered | Moved to `www.stomp.sg` (WordPress `?s=` search). The old `stomp.straitstimes.com/search?q=` 404'd, so it returned zero silently for weeks. |
 | `scrape_mustsharenews.py` | MustShareNews **RSS** scraper | Live + registered | `/feed/` — RSS, not HTML |
 | `scrape_theindependent.py` | The Independent SG **RSS** scraper | Live + registered | `/feed/` — RSS, not HTML |
-| `scrape_yahoo.py` | Yahoo News SG **RSS** scraper | Live + registered | `/rss/` — RSS, not HTML |
+| `scrape_yahoo.py` | Yahoo News SG HTML scraper | Live + registered | `/singapore/` listing — `/rss/` froze 2026-09-24 |
 | `scrape_zaobao.py` | Lianhe Zaobao HTML scraper | Live pipeline | `/news/singapore` — multilingual, keyword pre-filter in Chinese |
 | `scrape_beritaharian.py` | Berita Harian HTML scraper | Live pipeline | `/singapura` — Malay, keyword pre-filter |
 | `scrape_shinmin.py` | Shin Min Daily News HTML scraper | Live pipeline | Multilingual |

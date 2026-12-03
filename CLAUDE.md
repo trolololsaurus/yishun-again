@@ -424,18 +424,25 @@ the citation and the date. Three tiers:
 - Signal + MSM corroboration → standard incident; the signal count shows as "Forum buzz"
 - MSM only → standard incident, no signal reference
 
-**Scraping:** 25 sources are wired into the live pipeline via `ingestion/sources/`
+**Scraping:** 24 sources are wired into the live pipeline via `ingestion/sources/`
 (`get_enabled_sources()`), in three tiers.
 
 **PRIMARY — 12 MSM scrapers** reading each outlet's current feed or listing page:
-*RSS-dated* — CNA, Mothership, Straits Times, MustShareNews, The Independent,
-Yahoo; *HTML-scraped* — AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil
-Murasu, whose listing pages carry no date, so `scrapers.resolve_published_at()`
-reads it from the article (URL path, else meta tags).
+*RSS-dated* — CNA, Mothership, Straits Times, MustShareNews, The Independent;
+*HTML-scraped* — AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil
+Murasu, Yahoo, whose listing pages carry no date, so `scrapers.resolve_published_at()`
+reads it from the article (URL path, else meta tags, else JSON-LD).
 
-**DISCOVERY — 11 adapters** added 2026-08-02, the wider net behind the spine:
-- `news_sitemap.py` (9): each publisher's **own Google-News sitemap** — CNA,
-  Straits Times, Yahoo, AsiaOne, Stomp, Zaobao, Berita Harian, Tamil Murasu, The
+**Yahoo was RSS until 2026-12-03.** Its `/rss/` froze on 2026-09-24 — still HTTP
+200, still the same five items from that day — so the scraper reported `ok, 0
+Yishun items` for ten weeks and nothing alerted. It now reads the `/singapore/`
+HTML listing and raises if that parses to zero article links. **A feed that
+answers 200 can still be dead**; an empty result from a listing that always
+carries ~50 links is a layout break, not a quiet day.
+
+**DISCOVERY — 10 adapters** added 2026-08-02, the wider net behind the spine:
+- `news_sitemap.py` (8): each publisher's **own Google-News sitemap** — CNA,
+  Straits Times, AsiaOne, Stomp, Zaobao, Berita Harian, Tamil Murasu, The
   Independent. Canonical URLs, real publication dates, and a far bigger window
   than the front-page feed: Straits Times serves **462 sitemap entries against 44
   in its RSS**. Sitemaps carry no body, so a keyword-matching entry has its
@@ -469,7 +476,10 @@ paid backend. Guard: `test_search_discovery.py`.
 
 Not covered, and why: **Mothership** has no news sitemap (`/sitemap.xml` just
 re-serves `/feed/`) and ignores `?s=`, so its 10-entry front-page feed is the
-ceiling. **Shin Min** serves no robots.txt and no sitemap at all.
+ceiling. **Shin Min** serves no robots.txt and no sitemap at all. **Yahoo**'s news
+sitemap went to an empty `<urlset/>` around 2026-10-09 (108 failed passes, and no
+alert, because the supervisor demotes a discovery outage while the primary reports
+`ok` — and the frozen RSS primary did); `yahoo_sitemap` was removed 2026-12-03.
 
 > **Google News RSS was removed on 2026-08-02. Do not add it, or any other
 > aggregator, back.** It had been the dominant discovery channel since the

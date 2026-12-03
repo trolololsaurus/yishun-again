@@ -328,17 +328,16 @@ class NewsSitemapSource:
 #                      advertises /news-sitemap.xml, which 404s). Also covered
 #                      by wp_search.py.
 #   shinmin          — serves no robots.txt and no sitemap; HTML listing only.
+#   yahoo            — its news sitemap (…googlenews_SG_en-SG.xml.gz) went to an
+#                      empty <urlset/> around 2026-10-09 and failed 108 passes
+#                      before removal on 2026-12-03. The primary scraper reads
+#                      the /singapore/ HTML listing instead.
 
 NEWS_SITEMAPS: list[tuple[str, str, str]] = [
     ("cna_sitemap", "Channel NewsAsia",
      "https://www.channelnewsasia.com/api/v1/sitemap-news-feed?_format=xml"),
     ("straits_times_sitemap", "The Straits Times",
      "https://www.straitstimes.com/googlenews.xml"),
-    # Yahoo serves this pre-gzipped as a FILE (gzip magic bytes, no
-    # Content-Encoding header), so _get() gunzips it explicitly — urllib will
-    # not, since this is not transfer encoding. The un-suffixed path 404s.
-    ("yahoo_sitemap", "Yahoo News Singapore",
-     "https://sg.news.yahoo.com/sitemaps/news-sitemap_googlenews_SG_en-SG.xml.gz"),
     ("asiaone_sitemap", "AsiaOne",
      "https://www.asiaone.com/googlenews.xml"),
     ("stomp_sitemap", "Stomp",

@@ -364,3 +364,19 @@ source with the widest reach was emitting URLs that are not articles.
   fetch raised), and outage **alerting** derives from `pipeline_run_history` in
   `ops/supervisor.py`, never from `scraper_health`. Guard: `test_scraper_health.py`
   (34 checks).
+
+---
+
+## 2026-12-03 — Yahoo: frozen RSS replaced, dead sitemap removed
+
+- **`scrape_yahoo.py` now scrapes the `/singapore/` HTML listing.** `https://sg.news.yahoo.com/rss/`
+  froze on 2026-09-24: it still answers 200 with the same five items from that day. The scraper
+  therefore reported `ok, 0 Yishun items` every pass, `pipeline_state.yahoo` showed 0 failures,
+  and the last Yahoo-sourced queue row is 2026-07-23. The listing carries ~50 article links; titles
+  come from the article's `og:title` (listing anchors are prefixed/truncated), dates from its
+  JSON-LD `datePublished`. A listing that parses to zero article links raises `ScraperError`.
+- **`yahoo_sitemap` removed** from `news_sitemap.py`. The sitemap became an empty `<urlset/>`
+  around 2026-10-09 and failed 108 consecutive passes. It never alerted: the supervisor demotes a
+  discovery adapter's outage to a warning while its primary reports `ok`, and the frozen primary
+  did. Registry is now 24 sources (10 discovery adapters).
+- Guard: the Yahoo listing/article cases in `test_ingestion_sources.py`.

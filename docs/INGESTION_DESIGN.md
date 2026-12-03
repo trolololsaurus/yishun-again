@@ -264,21 +264,22 @@ orchestrator.
 
 Per the owner decision (§11, Q1 = 1b), **Singapore MSM is the primary source spine**, with a
 wider discovery net behind it. All adapters implement the same `Source` protocol. The live
-registry is `ingestion/sources/get_enabled_sources()`, which returns **25 sources**.
+registry is `ingestion/sources/get_enabled_sources()`, which returns **24 sources**.
 
 **Primary — the SG MSM adapters (14 scrapers).** The existing per-source scrapers
 (`scrape_cna.py`, `scrape_mothership.py`, `scrape_straitstimes.py`, `scrape_stomp.py`, …) are
 wired behind the `Source` interface, almost all through the one shared `LegacyScraperSource`
 adapter rather than a wrapper file each. They read each outlet's current feed or listing page:
-- **RSS-dated (6):** CNA, Mothership, Straits Times, MustShareNews, The Independent, Yahoo.
-- **HTML-dated (6):** AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil Murasu — their
+- **RSS-dated (5):** CNA, Mothership, Straits Times, MustShareNews, The Independent.
+- **HTML-dated (7):** AsiaOne, Stomp, Zaobao, Shin Min, Berita Harian, Tamil Murasu, Yahoo
+  (RSS until 2026-12-03 — its `/rss/` froze on 2026-09-24 while still returning 200) — their
   listing pages carry no date, so `scrapers.resolve_published_at()` reads it from the article
   (URL path first, then meta tags).
 - **Signal (2):** Reddit and EDMW/HWZ — see below.
 
-**Discovery — the publishers' own sitemaps and search feeds (11 adapters, added 2026-08-02).**
+**Discovery — the publishers' own sitemaps and search feeds (10 adapters, added 2026-08-02).**
 This is the role Google News RSS used to fill, and it is now filled by
-`NewsSitemapSource` (9 outlets: `cna_sitemap`, `straits_times_sitemap`, `yahoo_sitemap`,
+`NewsSitemapSource` (8 outlets: `cna_sitemap`, `straits_times_sitemap`,
 `asiaone_sitemap`, `stomp_sitemap`, `zaobao_sitemap`, `berita_harian_sitemap`,
 `tamil_murasu_sitemap`, `the_independent_sitemap`) and `WordPressSearchSource`
 (2 sites: `mustsharenews_search`, `the_independent_search`, over `?s=yishun&feed=rss2`).
@@ -296,7 +297,7 @@ Two reasons, in order:
    proposing "updates" to an incident we already had, each citing an unresolved wrapper, each a
    duplicate of a Stomp article the Stomp scraper had ingested cleanly the day before.
 2. **Reach.** A news sitemap is a much wider window than a front-page feed, measured 2026-08-02:
-   Straits Times 462 sitemap entries vs 44 in RSS; Yahoo 204 vs 5; CNA 50 vs 33. The ST feed
+   Straits Times 462 sitemap entries vs 44 in RSS; Yahoo 204 vs 5 (its sitemap went empty ~2026-10-09 and was removed 2026-12-03); CNA 50 vs 33. The ST feed
    carried zero Yishun items that morning while its sitemap carried one. A once-a-day pass
    against a 44-entry feed cannot see a story that scrolled out of the window — and that, not a
    broken scraper, is why the fleet kept reporting zeros.

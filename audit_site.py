@@ -42,6 +42,15 @@ class Links(html.parser.HTMLParser):
 
 
 def fetch(url):
+    # One retry on a timeout / connection error: a single slow cold render was
+    # failing the whole daily audit (run 47021557204) with the site healthy.
+    try:
+        return _fetch_once(url)
+    except (TimeoutError, urllib.error.URLError):  # HTTPError never escapes _fetch_once
+        return _fetch_once(url)
+
+
+def _fetch_once(url):
     request = urllib.request.Request(url, headers={"User-Agent": "yishunagain-crawl-audit/1.0"})
     try:
         with OPENER.open(request, timeout=TIMEOUT) as response:
