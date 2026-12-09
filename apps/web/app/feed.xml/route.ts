@@ -59,6 +59,7 @@ ${items}
 `
 
   return new NextResponse(xml, {
-    headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
+    // Readers still fetch it; this only keeps the raw XML out of Google's index.
+    headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'X-Robots-Tag': 'noindex' },
   })
 }

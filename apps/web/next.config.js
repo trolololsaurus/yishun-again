@@ -101,6 +101,12 @@ const nextConfig = {
         destination: '/incidents/safra-yishun-student-death-jethro-puah-2021',
         permanent: true,
       },
+      // Renamed slug (same row). The old one was indexed and 404'd in GSC.
+      {
+        source: '/incidents/yishun-kittens-found-dead-block-671a-apr-2021',
+        destination: '/incidents/yishun-dead-kittens-thrown-block-671a-apr-2021',
+        permanent: true,
+      },
       // /timeline (HISTORY) was replaced by /patterns. Preserve the indexed URL.
       {
         source: '/timeline',
